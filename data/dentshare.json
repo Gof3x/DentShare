@@ -1,0 +1,346 @@
+{
+  "users": [
+    {
+      "_id": "user_2ca1a4a9-d935-450e-8938-aaf3fc6c9ca2",
+      "nomeCompleto": "Ana Clara Santos",
+      "email": "ana@dentshare.local",
+      "senha": "$2a$10$5JJwv0vDTR3YsC9K4juL4eJIZtz5JM/haBrfXeVAkehdsExCJXL.i",
+      "cursoSemestre": "Odontologia - 6o semestre",
+      "telefoneWhatsapp": "+55 11 99999-1001",
+      "fotoPerfilUrl": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=400&q=80",
+      "dataCadastro": "2026-04-22T13:05:34.056Z",
+      "mediaAvaliacoes": 5,
+      "historicoTransacoes": [
+        "aluguel_1b126d67-b715-43d0-af02-140032480b4d",
+        "aluguel_b868d2eb-3acf-41c7-b2dc-445d380d1d7b"
+      ]
+    },
+    {
+      "_id": "user_51ae70a1-86fa-40dc-8969-e1625e59619b",
+      "nomeCompleto": "Bruno Lima",
+      "email": "bruno@dentshare.local",
+      "senha": "$2a$10$5JJwv0vDTR3YsC9K4juL4eJIZtz5JM/haBrfXeVAkehdsExCJXL.i",
+      "cursoSemestre": "Odontologia - 8o semestre",
+      "telefoneWhatsapp": "+55 11 99999-1002",
+      "fotoPerfilUrl": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80",
+      "dataCadastro": "2026-04-22T13:05:34.058Z",
+      "mediaAvaliacoes": 4,
+      "historicoTransacoes": [
+        "aluguel_1b126d67-b715-43d0-af02-140032480b4d",
+        "aluguel_b868d2eb-3acf-41c7-b2dc-445d380d1d7b"
+      ]
+    },
+    {
+      "_id": "user_69386b43-97e9-47b3-8a02-0d158131f87f",
+      "nomeCompleto": "Novo Usuario 1776876017620",
+      "email": "novo1776876017620@dentshare.local",
+      "senha": "$2a$10$JK9D52llnT0PUpxzPR196ut0o5J5c4pw/wXLY04oE5f2HQBcxRe1.",
+      "cursoSemestre": "Odontologia - 5o semestre",
+      "telefoneWhatsapp": "+55 11 99999-9999",
+      "fotoPerfilUrl": null,
+      "dataCadastro": "2026-04-22T16:40:17.889Z",
+      "mediaAvaliacoes": 0,
+      "historicoTransacoes": []
+    }
+  ],
+  "anuncios": [
+    {
+      "_id": "anuncio_6a90f666-dd79-4b2b-9150-82d92838756d",
+      "criadoPor": "user_2ca1a4a9-d935-450e-8938-aaf3fc6c9ca2",
+      "nomeInstrumento": "Sonda Periodontal",
+      "descricao": "Instrumento para avaliacao periodontal em praticas clinicas.",
+      "tipo": "aluguel",
+      "valor": 120,
+      "disponivel": false,
+      "dataCriacao": "2026-04-22T13:05:34.058Z",
+      "imagens": [
+        "https://images.unsplash.com/photo-1581594693703-8f43f9d9d3d8?auto=format&fit=crop&w=800&q=80"
+      ]
+    },
+    {
+      "_id": "anuncio_79acdd41-1ba8-4009-bb60-dfe7a01e139f",
+      "criadoPor": "user_2ca1a4a9-d935-450e-8938-aaf3fc6c9ca2",
+      "nomeInstrumento": "Espelho Bucal Reposicao",
+      "descricao": "Pacote de espelhos para aulas e monitoria.",
+      "tipo": "venda",
+      "valor": 55,
+      "disponivel": true,
+      "dataCriacao": "2026-04-22T13:05:34.058Z",
+      "imagens": []
+    },
+    {
+      "_id": "anuncio_d18cf3eb-652c-47b6-bbe2-1187b6c77bb0",
+      "criadoPor": "user_51ae70a1-86fa-40dc-8969-e1625e59619b",
+      "nomeInstrumento": "Fórceps 150",
+      "descricao": "Indicado para extrações em laboratorio e demonstracao.",
+      "tipo": "aluguel",
+      "valor": 90,
+      "disponivel": true,
+      "dataCriacao": "2026-04-22T13:05:34.058Z",
+      "imagens": []
+    }
+  ],
+  "conversas": [
+    {
+      "_id": "conversa_f376e823-566c-48f4-be6f-9f7c132e922e",
+      "participantes": [
+        "user_2ca1a4a9-d935-450e-8938-aaf3fc6c9ca2",
+        "user_51ae70a1-86fa-40dc-8969-e1625e59619b"
+      ],
+      "anuncio": "anuncio_6a90f666-dd79-4b2b-9150-82d92838756d",
+      "ultimaMensagem": {
+        "texto": "Posso retirar amanha pela manha?",
+        "data": "2026-04-22T13:05:34.058Z"
+      },
+      "createdAt": "2026-04-22T13:05:34.058Z",
+      "updatedAt": "2026-04-22T13:05:34.058Z"
+    },
+    {
+      "_id": "conversa_6843a658-89e6-4e5d-be62-552cb6276070",
+      "participantes": [
+        "user_2ca1a4a9-d935-450e-8938-aaf3fc6c9ca2",
+        "user_69386b43-97e9-47b3-8a02-0d158131f87f"
+      ],
+      "anuncio": "anuncio_6a90f666-dd79-4b2b-9150-82d92838756d",
+      "ultimaMensagem": null,
+      "createdAt": "2026-04-22T16:40:17.996Z",
+      "updatedAt": "2026-04-22T16:40:17.996Z"
+    }
+  ],
+  "mensagens": [
+    {
+      "_id": "mensagem_6ae16fd0-0110-4fc2-8551-fb96a8a073ad",
+      "conversa": "conversa_f376e823-566c-48f4-be6f-9f7c132e922e",
+      "remetente": "user_51ae70a1-86fa-40dc-8969-e1625e59619b",
+      "conteudo": "Posso retirar amanha pela manha?",
+      "dataEnvio": "2026-04-22T13:05:34.058Z",
+      "lida": true,
+      "createdAt": "2026-04-22T13:05:34.059Z",
+      "updatedAt": "2026-04-22T13:05:34.059Z"
+    },
+    {
+      "_id": "mensagem_84473a4b-8dce-45ea-aa49-3185bede38a5",
+      "conversa": "conversa_f376e823-566c-48f4-be6f-9f7c132e922e",
+      "remetente": "user_2ca1a4a9-d935-450e-8938-aaf3fc6c9ca2",
+      "conteudo": "Sim, vamos alinhar o horario.",
+      "dataEnvio": "2026-04-22T13:05:34.059Z",
+      "lida": false,
+      "createdAt": "2026-04-22T13:05:34.059Z",
+      "updatedAt": "2026-04-22T13:05:34.059Z"
+    }
+  ],
+  "alugueis": [
+    {
+      "_id": "aluguel_1b126d67-b715-43d0-af02-140032480b4d",
+      "anuncio": "anuncio_d18cf3eb-652c-47b6-bbe2-1187b6c77bb0",
+      "locatario": "user_2ca1a4a9-d935-450e-8938-aaf3fc6c9ca2",
+      "locador": "user_51ae70a1-86fa-40dc-8969-e1625e59619b",
+      "dataInicio": "2026-04-15T13:05:34.055Z",
+      "dataFimPrevista": "2026-04-22T11:05:34.055Z",
+      "dataDevolucaoReal": "2026-04-22T11:20:34.055Z",
+      "valorTotalPago": 90,
+      "status": "finalizado",
+      "createdAt": "2026-04-15T13:05:34.055Z",
+      "updatedAt": "2026-04-22T13:05:34.058Z"
+    },
+    {
+      "_id": "aluguel_b868d2eb-3acf-41c7-b2dc-445d380d1d7b",
+      "anuncio": "anuncio_6a90f666-dd79-4b2b-9150-82d92838756d",
+      "locatario": "user_51ae70a1-86fa-40dc-8969-e1625e59619b",
+      "locador": "user_2ca1a4a9-d935-450e-8938-aaf3fc6c9ca2",
+      "dataInicio": "2026-04-20T13:05:34.055Z",
+      "dataFimPrevista": "2026-04-24T13:05:34.055Z",
+      "dataDevolucaoReal": null,
+      "valorTotalPago": 120,
+      "status": "ativo",
+      "createdAt": "2026-04-20T13:05:34.055Z",
+      "updatedAt": "2026-04-22T13:05:34.058Z"
+    }
+  ],
+  "notificacoes": [
+    {
+      "_id": "notificacao_3c2472e1-a1a9-4e9b-8fd3-f3bb62ca59fb",
+      "usuarioDestinatario": "user_2ca1a4a9-d935-450e-8938-aaf3fc6c9ca2",
+      "tipo": "aluguel_criado",
+      "mensagem": "Bruno solicitou aluguel do seu instrumento Sonda Periodontal.",
+      "lida": false,
+      "dataCriacao": "2026-04-22T13:05:34.059Z",
+      "rotaRelacionada": "/alugueis/aluguel_b868d2eb-3acf-41c7-b2dc-445d380d1d7b",
+      "createdAt": "2026-04-22T13:05:34.059Z",
+      "updatedAt": "2026-04-22T13:05:34.059Z"
+    },
+    {
+      "_id": "notificacao_caa180c0-bf28-4598-8166-e88debd75e2c",
+      "usuarioDestinatario": "user_2ca1a4a9-d935-450e-8938-aaf3fc6c9ca2",
+      "tipo": "mensagem_nova",
+      "mensagem": "Bruno enviou uma nova mensagem.",
+      "lida": false,
+      "dataCriacao": "2026-04-22T13:05:34.059Z",
+      "rotaRelacionada": "/conversa/conversa_f376e823-566c-48f4-be6f-9f7c132e922e",
+      "createdAt": "2026-04-22T13:05:34.059Z",
+      "updatedAt": "2026-04-22T13:05:34.059Z"
+    },
+    {
+      "_id": "notificacao_14cd5b9a-028d-4da1-863a-7adb4231528a",
+      "usuarioDestinatario": "user_51ae70a1-86fa-40dc-8969-e1625e59619b",
+      "tipo": "devolucao_registrada",
+      "mensagem": "A devolucao do instrumento Fórceps 150 foi registrada.",
+      "lida": true,
+      "dataCriacao": "2026-04-22T13:05:34.059Z",
+      "rotaRelacionada": "/alugueis/aluguel_1b126d67-b715-43d0-af02-140032480b4d",
+      "createdAt": "2026-04-22T13:05:34.059Z",
+      "updatedAt": "2026-04-22T13:05:34.059Z"
+    },
+    {
+      "_id": "notificacao_fb0f6e51-3d24-4980-9fe5-924f985e3c63",
+      "usuarioDestinatario": "user_2ca1a4a9-d935-450e-8938-aaf3fc6c9ca2",
+      "tipo": "nova_avaliacao",
+      "mensagem": "Bruno deixou uma nova avaliacao para voce.",
+      "lida": false,
+      "dataCriacao": "2026-04-22T13:05:34.059Z",
+      "rotaRelacionada": "/avaliacoes/usuario/user_2ca1a4a9-d935-450e-8938-aaf3fc6c9ca2",
+      "createdAt": "2026-04-22T13:05:34.059Z",
+      "updatedAt": "2026-04-22T13:05:34.059Z"
+    },
+    {
+      "_id": "notificacao_f4d0ee1d-b1d1-4e97-9dff-db634df15a33",
+      "usuarioDestinatario": "user_51ae70a1-86fa-40dc-8969-e1625e59619b",
+      "tipo": "nova_avaliacao",
+      "mensagem": "Ana deixou uma nova avaliacao para voce.",
+      "lida": false,
+      "dataCriacao": "2026-04-22T13:05:34.059Z",
+      "rotaRelacionada": "/avaliacoes/usuario/user_51ae70a1-86fa-40dc-8969-e1625e59619b",
+      "createdAt": "2026-04-22T13:05:34.059Z",
+      "updatedAt": "2026-04-22T13:05:34.059Z"
+    },
+    {
+      "_id": "notificacao_1daa50ed-6a74-401f-83b6-5e16c69b3b12",
+      "usuarioDestinatario": "user_51ae70a1-86fa-40dc-8969-e1625e59619b",
+      "tipo": "prazo_vencendo",
+      "mensagem": "O aluguel do instrumento Sonda Periodontal vence em ate 2 dias.",
+      "lida": false,
+      "dataCriacao": "2026-04-22T13:05:34.059Z",
+      "rotaRelacionada": "/alugueis/aluguel_b868d2eb-3acf-41c7-b2dc-445d380d1d7b",
+      "createdAt": "2026-04-22T13:05:34.059Z",
+      "updatedAt": "2026-04-22T13:05:34.059Z"
+    },
+    {
+      "_id": "notificacao_6e5f0107-0c22-49ac-a23f-69ba6008d768",
+      "lida": false,
+      "dataCriacao": "2026-04-22T13:05:34.084Z",
+      "createdAt": "2026-04-22T13:05:34.084Z",
+      "updatedAt": "2026-04-22T13:05:34.084Z",
+      "usuarioDestinatario": "user_51ae70a1-86fa-40dc-8969-e1625e59619b",
+      "tipo": "prazo_vencendo",
+      "mensagem": "O aluguel do instrumento vence em ate 2 dias.",
+      "rotaRelacionada": "/alugueis/aluguel_b868d2eb-3acf-41c7-b2dc-445d380d1d7b",
+      "dedupeKey": "prazo_vencendo:aluguel_b868d2eb-3acf-41c7-b2dc-445d380d1d7b"
+    },
+    {
+      "_id": "notificacao_db6d5045-fc4f-4136-8bf5-f86b67165a60",
+      "lida": false,
+      "dataCriacao": "2026-04-22T13:05:48.317Z",
+      "createdAt": "2026-04-22T13:05:48.318Z",
+      "updatedAt": "2026-04-22T13:05:48.318Z",
+      "usuarioDestinatario": "user_51ae70a1-86fa-40dc-8969-e1625e59619b",
+      "tipo": "prazo_vencendo",
+      "mensagem": "O aluguel do instrumento vence em ate 2 dias.",
+      "rotaRelacionada": "/alugueis/aluguel_b868d2eb-3acf-41c7-b2dc-445d380d1d7b",
+      "dedupeKey": "prazo_vencendo:aluguel_b868d2eb-3acf-41c7-b2dc-445d380d1d7b"
+    },
+    {
+      "_id": "notificacao_ac397e21-ff4d-498f-af6a-e65e8b544a03",
+      "lida": false,
+      "dataCriacao": "2026-04-22T13:05:48.430Z",
+      "createdAt": "2026-04-22T13:05:48.433Z",
+      "updatedAt": "2026-04-22T13:05:48.433Z",
+      "usuarioDestinatario": "user_51ae70a1-86fa-40dc-8969-e1625e59619b",
+      "tipo": "prazo_vencendo",
+      "mensagem": "O aluguel do instrumento vence em ate 2 dias.",
+      "rotaRelacionada": "/alugueis/aluguel_b868d2eb-3acf-41c7-b2dc-445d380d1d7b",
+      "dedupeKey": "prazo_vencendo:aluguel_b868d2eb-3acf-41c7-b2dc-445d380d1d7b"
+    },
+    {
+      "_id": "notificacao_9d9e58a5-9736-441e-b3e5-b9d9f83fa34c",
+      "lida": false,
+      "dataCriacao": "2026-04-22T13:05:50.722Z",
+      "createdAt": "2026-04-22T13:05:50.723Z",
+      "updatedAt": "2026-04-22T13:05:50.723Z",
+      "usuarioDestinatario": "user_51ae70a1-86fa-40dc-8969-e1625e59619b",
+      "tipo": "prazo_vencendo",
+      "mensagem": "O aluguel do instrumento vence em ate 2 dias.",
+      "rotaRelacionada": "/alugueis/aluguel_b868d2eb-3acf-41c7-b2dc-445d380d1d7b",
+      "dedupeKey": "prazo_vencendo:aluguel_b868d2eb-3acf-41c7-b2dc-445d380d1d7b"
+    },
+    {
+      "_id": "notificacao_e933500d-051b-4d41-8859-70d696f2f83d",
+      "lida": false,
+      "dataCriacao": "2026-04-22T13:05:50.896Z",
+      "createdAt": "2026-04-22T13:05:50.896Z",
+      "updatedAt": "2026-04-22T13:05:50.896Z",
+      "usuarioDestinatario": "user_51ae70a1-86fa-40dc-8969-e1625e59619b",
+      "tipo": "prazo_vencendo",
+      "mensagem": "O aluguel do instrumento vence em ate 2 dias.",
+      "rotaRelacionada": "/alugueis/aluguel_b868d2eb-3acf-41c7-b2dc-445d380d1d7b",
+      "dedupeKey": "prazo_vencendo:aluguel_b868d2eb-3acf-41c7-b2dc-445d380d1d7b"
+    },
+    {
+      "_id": "notificacao_6e5458ab-96f2-4b3a-bffa-2c0a1d9a1e86",
+      "lida": false,
+      "dataCriacao": "2026-04-22T13:05:53.234Z",
+      "createdAt": "2026-04-22T13:05:53.236Z",
+      "updatedAt": "2026-04-22T13:05:53.236Z",
+      "usuarioDestinatario": "user_51ae70a1-86fa-40dc-8969-e1625e59619b",
+      "tipo": "prazo_vencendo",
+      "mensagem": "O aluguel do instrumento vence em ate 2 dias.",
+      "rotaRelacionada": "/alugueis/aluguel_b868d2eb-3acf-41c7-b2dc-445d380d1d7b",
+      "dedupeKey": "prazo_vencendo:aluguel_b868d2eb-3acf-41c7-b2dc-445d380d1d7b"
+    },
+    {
+      "_id": "notificacao_c15a5d27-c204-41ab-aee6-7fc48f69f19c",
+      "lida": false,
+      "dataCriacao": "2026-04-22T13:05:53.289Z",
+      "createdAt": "2026-04-22T13:05:53.291Z",
+      "updatedAt": "2026-04-22T13:05:53.291Z",
+      "usuarioDestinatario": "user_51ae70a1-86fa-40dc-8969-e1625e59619b",
+      "tipo": "prazo_vencendo",
+      "mensagem": "O aluguel do instrumento vence em ate 2 dias.",
+      "rotaRelacionada": "/alugueis/aluguel_b868d2eb-3acf-41c7-b2dc-445d380d1d7b",
+      "dedupeKey": "prazo_vencendo:aluguel_b868d2eb-3acf-41c7-b2dc-445d380d1d7b"
+    }
+  ],
+  "avaliacoes": [
+    {
+      "_id": "avaliacao_2040c070-51d9-43ec-9fa8-2c37cf1a05b1",
+      "avaliador": "user_51ae70a1-86fa-40dc-8969-e1625e59619b",
+      "avaliado": "user_2ca1a4a9-d935-450e-8938-aaf3fc6c9ca2",
+      "aluguel": "aluguel_1b126d67-b715-43d0-af02-140032480b4d",
+      "nota": 5,
+      "comentario": "Muito organizada e pontual.",
+      "criterios": {
+        "cuidouBemInstrumento": true,
+        "entregouNoPrazo": true,
+        "comunicacaoTranquila": true
+      },
+      "data": "2026-04-22T13:05:34.059Z",
+      "createdAt": "2026-04-22T13:05:34.059Z",
+      "updatedAt": "2026-04-22T13:05:34.059Z"
+    },
+    {
+      "_id": "avaliacao_35b82bf8-86c4-4bc7-97a7-63e639e499d5",
+      "avaliador": "user_2ca1a4a9-d935-450e-8938-aaf3fc6c9ca2",
+      "avaliado": "user_51ae70a1-86fa-40dc-8969-e1625e59619b",
+      "aluguel": "aluguel_1b126d67-b715-43d0-af02-140032480b4d",
+      "nota": 4,
+      "comentario": "Boa comunicacao e devolucao correta.",
+      "criterios": {
+        "cuidouBemInstrumento": true,
+        "entregouNoPrazo": true,
+        "comunicacaoTranquila": true
+      },
+      "data": "2026-04-22T13:05:34.059Z",
+      "createdAt": "2026-04-22T13:05:34.059Z",
+      "updatedAt": "2026-04-22T13:05:34.059Z"
+    }
+  ]
+}

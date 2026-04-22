@@ -1,6 +1,6 @@
 const bcrypt = require("bcryptjs");
 
-const User = require("../models/User");
+const { getUserByEmail, createUser, publicUser } = require("../services/localStore");
 const generateToken = require("../utils/generateToken");
 
 const register = async (req, res) => {
@@ -20,16 +20,16 @@ const register = async (req, res) => {
       });
     }
 
-    const existeEmail = await User.findOne({ email: email.toLowerCase() });
+    const existeEmail = getUserByEmail(email);
     if (existeEmail) {
       return res.status(409).json({ message: "E-mail ja cadastrado." });
     }
 
     const senhaHash = await bcrypt.hash(senha, 10);
 
-    const user = await User.create({
+    const user = createUser({
       nomeCompleto,
-      email: email.toLowerCase(),
+      email,
       senha: senhaHash,
       cursoSemestre,
       telefoneWhatsapp,
@@ -41,15 +41,7 @@ const register = async (req, res) => {
     return res.status(201).json({
       message: "Usuario cadastrado com sucesso.",
       token,
-      user: {
-        id: user._id,
-        nomeCompleto: user.nomeCompleto,
-        email: user.email,
-        cursoSemestre: user.cursoSemestre,
-        telefoneWhatsapp: user.telefoneWhatsapp,
-        fotoPerfilUrl: user.fotoPerfilUrl,
-        mediaAvaliacoes: user.mediaAvaliacoes,
-      },
+      user: { id: user._id, ...publicUser(user) },
     });
   } catch (error) {
     return res.status(500).json({ message: "Erro ao cadastrar usuario.", error: error.message });
@@ -64,7 +56,7 @@ const login = async (req, res) => {
       return res.status(400).json({ message: "email e senha sao obrigatorios." });
     }
 
-    const user = await User.findOne({ email: email.toLowerCase() });
+    const user = getUserByEmail(email);
     if (!user) {
       return res.status(401).json({ message: "Credenciais invalidas." });
     }
@@ -78,15 +70,7 @@ const login = async (req, res) => {
 
     return res.status(200).json({
       token,
-      user: {
-        id: user._id,
-        nomeCompleto: user.nomeCompleto,
-        email: user.email,
-        cursoSemestre: user.cursoSemestre,
-        telefoneWhatsapp: user.telefoneWhatsapp,
-        fotoPerfilUrl: user.fotoPerfilUrl,
-        mediaAvaliacoes: user.mediaAvaliacoes,
-      },
+      user: { id: user._id, ...publicUser(user) },
     });
   } catch (error) {
     return res.status(500).json({ message: "Erro ao realizar login.", error: error.message });

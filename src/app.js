@@ -1,5 +1,14 @@
 const express = require("express");
 const cors = require("cors");
+const path = require("path");
+const {
+  listUsers,
+  listAnuncios,
+  listConversas,
+  listAlugueis,
+  listNotificacoes,
+  listAvaliacoes,
+} = require("./services/localStore");
 
 const authRoutes = require("./routes/auth.routes");
 const profileRoutes = require("./routes/profile.routes");
@@ -11,15 +20,29 @@ const avaliacaoRoutes = require("./routes/avaliacao.routes");
 
 const app = express();
 
-app.use(
-  cors({
-    origin: process.env.CLIENT_URL || "*",
-  })
-);
+app.use(cors());
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use(express.static(path.join(__dirname, "..", "public")));
 
 app.get("/health", (req, res) => {
   return res.status(200).json({ status: "ok", service: "DentShare API" });
+});
+
+app.get("/demo", (req, res) => {
+  return res.status(200).json({
+    defaultPassword: "123456",
+    users: listUsers(),
+    anuncios: listAnuncios(),
+    conversas: listConversas(),
+    alugueis: listAlugueis(),
+    notificacoes: listNotificacoes(),
+    avaliacoes: listAvaliacoes(),
+  });
+});
+
+app.get("/", (req, res) => {
+  return res.sendFile(path.join(__dirname, "..", "public", "index.html"));
 });
 
 app.use("/auth", authRoutes);

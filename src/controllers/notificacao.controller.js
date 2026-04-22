@@ -1,11 +1,10 @@
-const Notificacao = require("../models/Notificacao");
+const { listNotificacoes, markNotificationRead, markAllNotificationsRead } = require("../services/localStore");
 
 const listarNotificacoes = async (req, res) => {
   try {
-    const [naoLidas, ultimas] = await Promise.all([
-      Notificacao.find({ usuarioDestinatario: req.user._id, lida: false }).sort({ createdAt: -1 }),
-      Notificacao.find({ usuarioDestinatario: req.user._id }).sort({ createdAt: -1 }).limit(50),
-    ]);
+    const todas = listNotificacoes().filter((item) => item.usuarioDestinatario === req.user._id).sort((a, b) => new Date(b.createdAt || b.dataCriacao) - new Date(a.createdAt || a.dataCriacao));
+    const naoLidas = todas.filter((item) => !item.lida);
+    const ultimas = todas.slice(0, 50);
 
     return res.status(200).json({ naoLidas, ultimas });
   } catch (error) {
@@ -17,11 +16,7 @@ const marcarNotificacaoLida = async (req, res) => {
   try {
     const { id } = req.params;
 
-    const notificacao = await Notificacao.findOneAndUpdate(
-      { _id: id, usuarioDestinatario: req.user._id },
-      { lida: true },
-      { new: true }
-    );
+    const notificacao = markNotificationRead(id, req.user._id);
 
     if (!notificacao) {
       return res.status(404).json({ message: "Notificacao nao encontrada." });
@@ -35,10 +30,7 @@ const marcarNotificacaoLida = async (req, res) => {
 
 const marcarTodasComoLidas = async (req, res) => {
   try {
-    await Notificacao.updateMany(
-      { usuarioDestinatario: req.user._id, lida: false },
-      { $set: { lida: true } }
-    );
+    markAllNotificationsRead(req.user._id);
 
     return res.status(200).json({ message: "Todas as notificacoes foram marcadas como lidas." });
   } catch (error) {

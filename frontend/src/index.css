@@ -1,0 +1,28 @@
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    @apply box-border;
+  }
+
+  html,
+  body,
+  #root {
+    @apply min-h-screen;
+  }
+
+  body {
+    @apply bg-dentBg text-dentText antialiased;
+    font-family: "Poppins", sans-serif;
+  }
+}
+
+@layer components {
+  .menu-item {
+    @apply flex items-center gap-2 px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50;
+  }
+}

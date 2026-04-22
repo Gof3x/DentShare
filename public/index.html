@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DentShare Local</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="backdrop backdrop-a"></div>
+    <div class="backdrop backdrop-b"></div>
+
+    <header class="hero shell">
+      <div>
+        <p class="eyebrow">DentShare • modo local</p>
+        <h1>Fluxo completo do site, rodando na sua máquina.</h1>
+        <p class="lead">
+          Cadastre usuários, publique anúncios, abra conversas, registre aluguéis, revise avaliações e acompanhe notificações sem depender de MongoDB ou serviços externos.
+        </p>
+        <div class="hero-actions">
+          <button class="primary" data-tab-jump="dashboard" type="button">Começar agora</button>
+          <button class="ghost" data-tab-jump="perfil" type="button">Ver perfil</button>
+        </div>
+      </div>
+      <aside class="hero-panel">
+        <div class="status-row">
+          <span id="apiStatus" class="status-dot">carregando</span>
+          <span id="serverUrl">/health</span>
+        </div>
+        <div class="panel-grid">
+          <div class="mini-card">
+            <span>Banco</span>
+            <strong>Local + arquivo</strong>
+          </div>
+          <div class="mini-card">
+            <span>Porta</span>
+            <strong id="portLabel">3002+</strong>
+          </div>
+          <div class="mini-card">
+            <span>Demo</span>
+            <strong>2 usuários</strong>
+          </div>
+          <div class="mini-card">
+            <span>Fluxo</span>
+            <strong>100% navegável</strong>
+          </div>
+        </div>
+      </aside>
+    </header>
+
+    <nav class="shell tabbar" aria-label="Navegação principal">
+      <button type="button" class="tab-btn active" data-tab="dashboard">Dashboard</button>
+      <button type="button" class="tab-btn" data-tab="anuncios">Anúncios</button>
+      <button type="button" class="tab-btn" data-tab="chat">Chat</button>
+      <button type="button" class="tab-btn" data-tab="alugueis">Aluguéis</button>
+      <button type="button" class="tab-btn" data-tab="notificacoes">Notificações</button>
+      <button type="button" class="tab-btn" data-tab="avaliacoes">Avaliações</button>
+      <button type="button" class="tab-btn" data-tab="perfil">Perfil</button>
+    </nav>
+
+    <main class="shell layout-tabs">
+      <section class="card wide tab-panel active" id="demo" data-panel="dashboard">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Acesso rápido</p>
+            <h2>Usuários de demonstração</h2>
+          </div>
+          <button class="secondary" id="refreshDemoBtn">Recarregar demo</button>
+        </div>
+        <div id="demoUsers" class="demo-grid"></div>
+        <p class="hint">Senha padrão: <strong>123456</strong></p>
+      </section>
+
+      <section class="card wide tab-panel active" id="autenticacao" data-panel="dashboard">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Autenticação</p>
+            <h2>Entrar ou criar conta</h2>
+          </div>
+          <button class="secondary" id="logoutBtn">Sair</button>
+        </div>
+        <div class="two-cols">
+          <form id="loginForm" class="stack form-card">
+            <h3>Login</h3>
+            <label>Email<input name="email" type="email" placeholder="ana@dentshare.local" required /></label>
+            <label>Senha<input name="senha" type="password" placeholder="123456" required /></label>
+            <button class="primary" type="submit">Entrar</button>
+          </form>
+          <form id="registerForm" class="stack form-card">
+            <h3>Cadastro</h3>
+            <label>Nome completo<input name="nomeCompleto" type="text" required /></label>
+            <label>Email<input name="email" type="email" required /></label>
+            <label>Senha<input name="senha" type="password" required /></label>
+            <label>WhatsApp<input name="telefoneWhatsapp" type="text" required /></label>
+            <label>Curso / semestre<input name="cursoSemestre" type="text" /></label>
+            <button class="primary" type="submit">Cadastrar</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="card wide tab-panel active" data-panel="dashboard">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Sessão ativa</p>
+            <h2 id="sessionTitle">Nenhum usuário logado</h2>
+          </div>
+          <div class="chip-row">
+            <span class="chip" id="sessionEmail">-</span>
+            <span class="chip" id="sessionAverage">Média: -</span>
+          </div>
+        </div>
+        <div id="profileSummary" class="stats-grid"></div>
+      </section>
+
+      <section class="card tab-panel" id="anuncios" data-panel="anuncios">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Anúncios</p>
+            <h2>Publicar e explorar</h2>
+          </div>
+          <button class="secondary" data-refresh="anuncios">Atualizar</button>
+        </div>
+        <form id="anuncioForm" class="stack mini-form">
+          <label>Nome<input name="nomeInstrumento" type="text" required /></label>
+          <label>Descrição<textarea name="descricao" rows="3" required></textarea></label>
+          <label>Tipo<select name="tipo"><option value="aluguel">aluguel</option><option value="venda">venda</option></select></label>
+          <label>Valor<input name="valor" type="number" min="0" required /></label>
+          <label>Imagem URL<input name="imagem" type="url" placeholder="https://..." /></label>
+          <button class="primary" type="submit">Criar anúncio</button>
+        </form>
+        <div id="anunciosList" class="list"></div>
+      </section>
+
+      <section class="card tab-panel" id="conversas" data-panel="chat">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Chat</p>
+            <h2>Conversas e mensagens</h2>
+          </div>
+          <button class="secondary" data-refresh="chat">Atualizar</button>
+        </div>
+        <form id="conversaForm" class="stack mini-form">
+          <label>Outro usuário ID<input name="outroUsuarioId" type="text" placeholder="user_..." required /></label>
+          <label>Anúncio ID (opcional)<input name="anuncioId" type="text" placeholder="anuncio_..." /></label>
+          <button class="primary" type="submit">Iniciar conversa</button>
+        </form>
+        <form id="mensagemForm" class="stack mini-form">
+          <label>Conversa ID<input name="conversaId" type="text" required /></label>
+          <label>Mensagem<textarea name="conteudo" rows="3" required></textarea></label>
+          <button class="primary" type="submit">Enviar mensagem</button>
+        </form>
+        <div id="conversasList" class="list"></div>
+      </section>
+
+      <section class="card tab-panel" id="alugueis" data-panel="alugueis">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Aluguéis</p>
+            <h2>Fluxo de prazo e devolução</h2>
+          </div>
+          <button class="secondary" data-refresh="alugueis">Atualizar</button>
+        </div>
+        <form id="aluguelForm" class="stack mini-form">
+          <label>Anúncio ID<input name="anuncioId" type="text" placeholder="anuncio_..." required /></label>
+          <label>Data fim prevista<input name="dataFimPrevista" type="date" required /></label>
+          <label>Valor total pago<input name="valorTotalPago" type="number" min="0" required /></label>
+          <button class="primary" type="submit">Solicitar aluguel</button>
+        </form>
+        <div id="alugueisList" class="list"></div>
+      </section>
+
+      <section class="card tab-panel" id="notificacoes" data-panel="notificacoes">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Notificações</p>
+            <h2>Últimos eventos</h2>
+          </div>
+          <button class="secondary" data-refresh="notificacoes">Atualizar</button>
+        </div>
+        <div class="inline-actions">
+          <button class="secondary" id="markAllNotificationsBtn">Marcar todas como lidas</button>
+        </div>
+        <div id="notificacoesList" class="list"></div>
+      </section>
+
+      <section class="card tab-panel" id="avaliacoes" data-panel="avaliacoes">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Avaliações</p>
+            <h2>Notas e comentários</h2>
+          </div>
+          <button class="secondary" data-refresh="avaliacoes">Atualizar</button>
+        </div>
+        <form id="avaliacaoForm" class="stack mini-form">
+          <label>Aluguel ID<input name="aluguelId" type="text" placeholder="aluguel_..." required /></label>
+          <label>Avaliado ID<input name="avaliadoId" type="text" placeholder="user_..." required /></label>
+          <label>Nota<select name="nota"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label>
+          <label>Comentário<textarea name="comentario" rows="3"></textarea></label>
+          <button class="primary" type="submit">Criar avaliação</button>
+        </form>
+        <div id="avaliacoesList" class="list"></div>
+      </section>
+
+      <section class="card wide tab-panel" id="perfil" data-panel="perfil">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Perfil</p>
+            <h2>Consulta pública do histórico</h2>
+          </div>
+          <button class="secondary" data-refresh="perfil">Atualizar</button>
+        </div>
+        <form id="profileLookupForm" class="inline-form">
+          <input name="userId" type="text" placeholder="user_..." />
+          <button class="primary" type="submit">Buscar perfil</button>
+        </form>
+        <div id="profileResult" class="profile-result"></div>
+      </section>
+    </main>
+
+    <footer class="shell footer">
+      <p>Entorno local do DentShare • sem MongoDB • sem dependência externa • dados salvos em arquivo.</p>
+    </footer>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

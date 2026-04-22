@@ -1,6 +1,11 @@
-const Avaliacao = require("../models/Avaliacao");
-const Aluguel = require("../models/Aluguel");
-const { createNotification } = require("../utils/notificationService");
+const {
+  getAluguelById,
+  publicAluguel,
+  createAvaliacao,
+  listAvaliacoes,
+  createNotification,
+  getUserById,
+} = require("../services/localStore");
 
 const criarAvaliacao = async (req, res) => {
   try {
@@ -10,7 +15,7 @@ const criarAvaliacao = async (req, res) => {
       return res.status(400).json({ message: "aluguelId, avaliadoId e nota sao obrigatorios." });
     }
 
-    const aluguel = await Aluguel.findById(aluguelId);
+    const aluguel = getAluguelById(aluguelId);
     if (!aluguel) {
       return res.status(404).json({ message: "Aluguel nao encontrado." });
     }
@@ -20,8 +25,8 @@ const criarAvaliacao = async (req, res) => {
     }
 
     const usuarioLogado = String(req.user._id);
-    const locador = String(aluguel.locador);
-    const locatario = String(aluguel.locatario);
+    const locador = String(aluguel.locador?._id || aluguel.locador);
+    const locatario = String(aluguel.locatario?._id || aluguel.locatario);
 
     const participaDoAluguel = usuarioLogado === locador || usuarioLogado === locatario;
     if (!participaDoAluguel) {
@@ -37,7 +42,7 @@ const criarAvaliacao = async (req, res) => {
       return res.status(400).json({ message: "O avaliado deve ser a outra parte do aluguel." });
     }
 
-    const avaliacao = await Avaliacao.create({
+    const avaliacao = createAvaliacao({
       avaliador: req.user._id,
       avaliado: avaliadoId,
       aluguel: aluguelId,
@@ -46,13 +51,11 @@ const criarAvaliacao = async (req, res) => {
       criterios,
     });
 
-    const io = req.app.get("io");
     await createNotification({
       usuarioDestinatario: avaliadoId,
       tipo: "nova_avaliacao",
       mensagem: `${req.user.nomeCompleto} deixou uma nova avaliacao para voce.`,
       rotaRelacionada: `/avaliacoes/usuario/${avaliadoId}`,
-      io,
     });
 
     return res.status(201).json({ message: "Avaliacao criada com sucesso.", avaliacao });
@@ -69,10 +72,7 @@ const avaliacoesPorUsuario = async (req, res) => {
   try {
     const { userId } = req.params;
 
-    const avaliacoes = await Avaliacao.find({ avaliado: userId })
-      .populate("avaliador", "nomeCompleto fotoPerfilUrl")
-      .populate("aluguel", "status dataInicio dataFimPrevista dataDevolucaoReal")
-      .sort({ createdAt: -1 });
+    const avaliacoes = listAvaliacoes().filter((item) => (item.avaliado?._id || item.avaliado) === userId || item.avaliado === userId).sort((a, b) => new Date(b.createdAt || b.data) - new Date(a.createdAt || a.data));
 
     return res.status(200).json(avaliacoes);
   } catch (error) {
@@ -82,10 +82,7 @@ const avaliacoesPorUsuario = async (req, res) => {
 
 const minhasAvaliacoesFeitas = async (req, res) => {
   try {
-    const avaliacoes = await Avaliacao.find({ avaliador: req.user._id })
-      .populate("avaliado", "nomeCompleto fotoPerfilUrl")
-      .populate("aluguel", "status dataInicio dataFimPrevista dataDevolucaoReal")
-      .sort({ createdAt: -1 });
+    const avaliacoes = listAvaliacoes().filter((item) => (item.avaliador?._id || item.avaliador) === req.user._id || item.avaliador === req.user._id).sort((a, b) => new Date(b.createdAt || b.data) - new Date(a.createdAt || a.data));
 
     return res.status(200).json(avaliacoes);
   } catch (error) {

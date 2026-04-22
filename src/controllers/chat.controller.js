@@ -1,7 +1,18 @@
-const Conversa = require("../models/Conversa");
-const Mensagem = require("../models/Mensagem");
-const User = require("../models/User");
-const { createNotification } = require("../utils/notificationService");
+const {
+  getUserById,
+  publicUser,
+  getOrCreateConversa,
+  publicConversa,
+  listConversas,
+  listMensagens,
+  getConversaById,
+  createMensagem,
+  updateMensagensLidas,
+  getAnuncioById,
+  publicAnuncio,
+  publicMensagem,
+  createNotification,
+} = require("../services/localStore");
 
 const iniciarConversa = async (req, res) => {
   try {
@@ -15,28 +26,17 @@ const iniciarConversa = async (req, res) => {
       return res.status(400).json({ message: "Nao e possivel iniciar conversa consigo mesmo." });
     }
 
-    const outroUsuario = await User.findById(outroUsuarioId);
+    const outroUsuario = getUserById(outroUsuarioId);
     if (!outroUsuario) {
       return res.status(404).json({ message: "Usuario de destino nao encontrado." });
     }
 
-    const participantes = [String(req.user._id), String(outroUsuarioId)].sort();
+    const conversa = getOrCreateConversa({
+      participantes: [String(req.user._id), String(outroUsuarioId)],
+      anuncioId,
+    });
 
-    let conversa = await Conversa.findOne({
-      participantes,
-      anuncio: anuncioId,
-    }).populate("participantes", "nomeCompleto fotoPerfilUrl");
-
-    if (!conversa) {
-      conversa = await Conversa.create({
-        participantes,
-        anuncio: anuncioId,
-      });
-
-      conversa = await Conversa.findById(conversa._id).populate("participantes", "nomeCompleto fotoPerfilUrl");
-    }
-
-    return res.status(201).json({ message: "Conversa pronta para uso.", conversa });
+    return res.status(201).json({ message: "Conversa pronta para uso.", conversa: publicConversa(conversa) });
   } catch (error) {
     return res.status(500).json({ message: "Erro ao iniciar conversa.", error: error.message });
   }
@@ -44,10 +44,10 @@ const iniciarConversa = async (req, res) => {
 
 const minhasConversas = async (req, res) => {
   try {
-    const conversas = await Conversa.find({ participantes: req.user._id })
-      .populate("participantes", "nomeCompleto fotoPerfilUrl")
-      .populate("anuncio", "nomeInstrumento")
-      .sort({ updatedAt: -1 });
+    const conversas = listConversas()
+      .filter((item) => (item.participantes || []).includes(req.user._id))
+      .sort((a, b) => new Date(b.updatedAt || b.createdAt) - new Date(a.updatedAt || a.createdAt))
+      .map(publicConversa);
 
     return res.status(200).json(conversas);
   } catch (error) {
@@ -59,18 +59,16 @@ const mensagensDaConversa = async (req, res) => {
   try {
     const { conversaId } = req.params;
 
-    const conversa = await Conversa.findById(conversaId);
+    const conversa = getConversaById(conversaId);
     if (!conversa) {
       return res.status(404).json({ message: "Conversa nao encontrada." });
     }
 
-    if (!conversa.participantes.some((p) => String(p) === String(req.user._id))) {
+    if (!(conversa.participantes || []).includes(req.user._id)) {
       return res.status(403).json({ message: "Sem permissao para acessar esta conversa." });
     }
 
-    const mensagens = await Mensagem.find({ conversa: conversaId })
-      .populate("remetente", "nomeCompleto fotoPerfilUrl")
-      .sort({ createdAt: 1 });
+    const mensagens = listMensagens(conversaId);
 
     return res.status(200).json(mensagens);
   } catch (error) {
@@ -86,28 +84,18 @@ const enviarMensagem = async (req, res) => {
       return res.status(400).json({ message: "conversaId e conteudo sao obrigatorios." });
     }
 
-    const conversa = await Conversa.findById(conversaId);
+    const conversa = getConversaById(conversaId);
     if (!conversa) {
       return res.status(404).json({ message: "Conversa nao encontrada." });
     }
 
-    if (!conversa.participantes.some((p) => String(p) === String(req.user._id))) {
+    if (!(conversa.participantes || []).includes(req.user._id)) {
       return res.status(403).json({ message: "Sem permissao para enviar mensagem nesta conversa." });
     }
 
-    const mensagem = await Mensagem.create({
-      conversa: conversaId,
-      remetente: req.user._id,
-      conteudo,
-    });
+    const mensagem = createMensagem({ conversaId, remetente: req.user._id, conteudo });
 
-    conversa.ultimaMensagem = {
-      texto: conteudo,
-      data: new Date(),
-    };
-    await conversa.save();
-
-    const destinatario = conversa.participantes.find((p) => String(p) !== String(req.user._id));
+    const destinatario = (conversa.participantes || []).find((p) => p !== req.user._id);
     const io = req.app.get("io");
 
     await createNotification({
@@ -118,12 +106,7 @@ const enviarMensagem = async (req, res) => {
       io,
     });
 
-    if (io) {
-      io.to(`conversa:${conversaId}`).emit("chat:nova-mensagem", mensagem);
-      io.to(`user:${String(destinatario)}`).emit("chat:nova-mensagem", mensagem);
-    }
-
-    return res.status(201).json({ message: "Mensagem enviada.", mensagem });
+    return res.status(201).json({ message: "Mensagem enviada.", mensagem: publicMensagem(mensagem) });
   } catch (error) {
     return res.status(500).json({ message: "Erro ao enviar mensagem.", error: error.message });
   }
@@ -133,25 +116,16 @@ const marcarMensagensComoLidas = async (req, res) => {
   try {
     const { conversaId } = req.params;
 
-    const conversa = await Conversa.findById(conversaId);
+    const conversa = getConversaById(conversaId);
     if (!conversa) {
       return res.status(404).json({ message: "Conversa nao encontrada." });
     }
 
-    if (!conversa.participantes.some((p) => String(p) === String(req.user._id))) {
+    if (!(conversa.participantes || []).includes(req.user._id)) {
       return res.status(403).json({ message: "Sem permissao para esta conversa." });
     }
 
-    await Mensagem.updateMany(
-      {
-        conversa: conversaId,
-        remetente: { $ne: req.user._id },
-        lida: false,
-      },
-      {
-        $set: { lida: true },
-      }
-    );
+    updateMensagensLidas(conversaId, req.user._id);
 
     return res.status(200).json({ message: "Mensagens marcadas como lidas." });
   } catch (error) {

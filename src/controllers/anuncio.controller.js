@@ -1,4 +1,12 @@
-const Anuncio = require("../models/Anuncio");
+const {
+  createAnuncio,
+  listAnuncios,
+  getAnuncioById,
+  updateAnuncio,
+  deleteAnuncio,
+  publicAnuncio,
+  getUserById,
+} = require("../services/localStore");
 
 const criarAnuncio = async (req, res) => {
   try {
@@ -10,7 +18,7 @@ const criarAnuncio = async (req, res) => {
       });
     }
 
-    const anuncio = await Anuncio.create({
+    const anuncio = createAnuncio({
       criadoPor: req.user._id,
       nomeInstrumento,
       descricao,
@@ -19,7 +27,7 @@ const criarAnuncio = async (req, res) => {
       imagens: Array.isArray(imagens) ? imagens : [],
     });
 
-    return res.status(201).json({ message: "Anuncio criado com sucesso.", anuncio });
+    return res.status(201).json({ message: "Anuncio criado com sucesso.", anuncio: publicAnuncio(anuncio) });
   } catch (error) {
     return res.status(500).json({ message: "Erro ao criar anuncio.", error: error.message });
   }
@@ -27,9 +35,7 @@ const criarAnuncio = async (req, res) => {
 
 const listarAnuncios = async (req, res) => {
   try {
-    const anuncios = await Anuncio.find()
-      .populate("criadoPor", "nomeCompleto fotoPerfilUrl mediaAvaliacoes")
-      .sort({ createdAt: -1 });
+    const anuncios = listAnuncios().sort((a, b) => new Date(b.createdAt || b.dataCriacao) - new Date(a.createdAt || a.dataCriacao));
 
     return res.status(200).json(anuncios);
   } catch (error) {
@@ -45,10 +51,9 @@ const buscarAnuncios = async (req, res) => {
       return res.status(400).json({ message: "Informe o parametro q para busca." });
     }
 
-    const regex = new RegExp(termo, "i");
-    const anuncios = await Anuncio.find({ nomeInstrumento: regex })
-      .populate("criadoPor", "nomeCompleto fotoPerfilUrl mediaAvaliacoes")
-      .sort({ createdAt: -1 });
+    const anuncios = listAnuncios()
+      .filter((item) => item.nomeInstrumento.toLowerCase().includes(termo.toLowerCase()))
+      .sort((a, b) => new Date(b.createdAt || b.dataCriacao) - new Date(a.createdAt || a.dataCriacao));
 
     return res.status(200).json(anuncios);
   } catch (error) {
@@ -58,7 +63,7 @@ const buscarAnuncios = async (req, res) => {
 
 const meusAnuncios = async (req, res) => {
   try {
-    const anuncios = await Anuncio.find({ criadoPor: req.user._id }).sort({ createdAt: -1 });
+    const anuncios = listAnuncios().filter((item) => item.criadoPor?._id === req.user._id || item.criadoPor === req.user._id);
     return res.status(200).json(anuncios);
   } catch (error) {
     return res.status(500).json({ message: "Erro ao listar seus anuncios.", error: error.message });
@@ -69,12 +74,13 @@ const editarAnuncio = async (req, res) => {
   try {
     const { id } = req.params;
 
-    const anuncio = await Anuncio.findById(id);
+    const anuncio = getAnuncioById(id);
     if (!anuncio) {
       return res.status(404).json({ message: "Anuncio nao encontrado." });
     }
 
-    if (String(anuncio.criadoPor) !== String(req.user._id)) {
+    const ownerId = anuncio.criadoPor?._id || anuncio.criadoPor;
+    if (String(ownerId) !== String(req.user._id)) {
       return res.status(403).json({ message: "Sem permissao para editar este anuncio." });
     }
 
@@ -85,9 +91,9 @@ const editarAnuncio = async (req, res) => {
       }
     });
 
-    await anuncio.save();
+    const atualizado = updateAnuncio(id, Object.fromEntries(camposPermitidos.filter((campo) => req.body[campo] !== undefined).map((campo) => [campo, req.body[campo]])));
 
-    return res.status(200).json({ message: "Anuncio atualizado com sucesso.", anuncio });
+    return res.status(200).json({ message: "Anuncio atualizado com sucesso.", anuncio: publicAnuncio(atualizado) });
   } catch (error) {
     return res.status(500).json({ message: "Erro ao editar anuncio.", error: error.message });
   }
@@ -97,16 +103,17 @@ const removerAnuncio = async (req, res) => {
   try {
     const { id } = req.params;
 
-    const anuncio = await Anuncio.findById(id);
+    const anuncio = getAnuncioById(id);
     if (!anuncio) {
       return res.status(404).json({ message: "Anuncio nao encontrado." });
     }
 
-    if (String(anuncio.criadoPor) !== String(req.user._id)) {
+    const ownerId = anuncio.criadoPor?._id || anuncio.criadoPor;
+    if (String(ownerId) !== String(req.user._id)) {
       return res.status(403).json({ message: "Sem permissao para remover este anuncio." });
     }
 
-    await anuncio.deleteOne();
+    deleteAnuncio(id);
 
     return res.status(200).json({ message: "Anuncio removido com sucesso." });
   } catch (error) {

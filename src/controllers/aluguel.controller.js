@@ -1,7 +1,16 @@
-const Aluguel = require("../models/Aluguel");
-const Anuncio = require("../models/Anuncio");
-const User = require("../models/User");
-const { createNotification } = require("../utils/notificationService");
+const {
+  getAnuncioById,
+  updateAnuncio,
+  getUserById,
+  publicUser,
+  createAluguel,
+  updateAluguel,
+  listAlugueis,
+  publicAluguel,
+  createNotification,
+  updateUser,
+  markOverdueRentals,
+} = require("../services/localStore");
 const { atualizarAlugueisAtrasados } = require("../utils/rentalStatus");
 
 const solicitarAluguel = async (req, res) => {
@@ -14,7 +23,7 @@ const solicitarAluguel = async (req, res) => {
       });
     }
 
-    const anuncio = await Anuncio.findById(anuncioId);
+    const anuncio = getAnuncioById(anuncioId);
     if (!anuncio) {
       return res.status(404).json({ message: "Anuncio nao encontrado." });
     }
@@ -27,42 +36,42 @@ const solicitarAluguel = async (req, res) => {
       return res.status(400).json({ message: "Anuncio indisponivel para aluguel." });
     }
 
-    if (String(anuncio.criadoPor) === String(req.user._id)) {
+    const ownerId = anuncio.criadoPor?._id || anuncio.criadoPor;
+    if (String(ownerId) === String(req.user._id)) {
       return res.status(400).json({ message: "Nao e possivel alugar seu proprio instrumento." });
     }
 
-    const aluguel = await Aluguel.create({
+    const aluguel = createAluguel({
       anuncio: anuncio._id,
       locatario: req.user._id,
-      locador: anuncio.criadoPor,
+      locador: ownerId,
       dataInicio: new Date(),
       dataFimPrevista: new Date(dataFimPrevista),
       valorTotalPago,
       status: "ativo",
     });
 
-    anuncio.disponivel = false;
-    await anuncio.save();
+    updateAnuncio(anuncio._id, { disponivel: false });
 
-    await User.updateOne(
-      { _id: req.user._id },
-      { $addToSet: { historicoTransacoes: aluguel._id } }
-    );
-    await User.updateOne(
-      { _id: anuncio.criadoPor },
-      { $addToSet: { historicoTransacoes: aluguel._id } }
-    );
+    const locatario = getUserById(req.user._id);
+    const locador = getUserById(ownerId);
+    if (locatario && !locatario.historicoTransacoes.includes(aluguel._id)) {
+      updateUser(locatario._id, { historicoTransacoes: [...locatario.historicoTransacoes, aluguel._id] });
+    }
+    if (locador && !locador.historicoTransacoes.includes(aluguel._id)) {
+      updateUser(locador._id, { historicoTransacoes: [...locador.historicoTransacoes, aluguel._id] });
+    }
 
     const io = req.app.get("io");
     await createNotification({
-      usuarioDestinatario: anuncio.criadoPor,
+      usuarioDestinatario: ownerId,
       tipo: "aluguel_criado",
       mensagem: `${req.user.nomeCompleto} solicitou aluguel do seu instrumento ${anuncio.nomeInstrumento}.`,
       rotaRelacionada: `/alugueis/${aluguel._id}`,
       io,
     });
 
-    return res.status(201).json({ message: "Aluguel criado com sucesso.", aluguel });
+    return res.status(201).json({ message: "Aluguel criado com sucesso.", aluguel: publicAluguel(aluguel) });
   } catch (error) {
     return res.status(500).json({ message: "Erro ao solicitar aluguel.", error: error.message });
   }
@@ -72,10 +81,7 @@ const meusAlugueis = async (req, res) => {
   try {
     await atualizarAlugueisAtrasados();
 
-    const alugueis = await Aluguel.find({ locatario: req.user._id })
-      .populate("anuncio", "nomeInstrumento tipo valor")
-      .populate("locador", "nomeCompleto fotoPerfilUrl")
-      .sort({ createdAt: -1 });
+    const alugueis = listAlugueis().filter((item) => (item.locatario?._id || item.locatario) === req.user._id || item.locatario === req.user._id);
 
     return res.status(200).json(alugueis);
   } catch (error) {
@@ -87,10 +93,7 @@ const alugueisDosMeusAnuncios = async (req, res) => {
   try {
     await atualizarAlugueisAtrasados();
 
-    const alugueis = await Aluguel.find({ locador: req.user._id })
-      .populate("anuncio", "nomeInstrumento tipo valor")
-      .populate("locatario", "nomeCompleto fotoPerfilUrl")
-      .sort({ createdAt: -1 });
+    const alugueis = listAlugueis().filter((item) => (item.locador?._id || item.locador) === req.user._id || item.locador === req.user._id);
 
     return res.status(200).json(alugueis);
   } catch (error) {
@@ -102,13 +105,13 @@ const devolverAluguel = async (req, res) => {
   try {
     const { id } = req.params;
 
-    const aluguel = await Aluguel.findById(id).populate("anuncio", "nomeInstrumento");
+    const aluguel = listAlugueis().find((item) => item._id === id);
     if (!aluguel) {
       return res.status(404).json({ message: "Aluguel nao encontrado." });
     }
 
-    const ehLocador = String(aluguel.locador) === String(req.user._id);
-    const ehLocatario = String(aluguel.locatario) === String(req.user._id);
+    const ehLocador = String((aluguel.locador?._id || aluguel.locador)) === String(req.user._id);
+    const ehLocatario = String((aluguel.locatario?._id || aluguel.locatario)) === String(req.user._id);
 
     if (!ehLocador && !ehLocatario) {
       return res.status(403).json({ message: "Sem permissao para registrar devolucao." });
@@ -118,22 +121,23 @@ const devolverAluguel = async (req, res) => {
       return res.status(400).json({ message: "Aluguel ja esta finalizado." });
     }
 
-    aluguel.dataDevolucaoReal = new Date();
-    aluguel.status = "finalizado";
-    await aluguel.save();
-
-    await Anuncio.findByIdAndUpdate(aluguel.anuncio._id, { disponivel: true });
+    const anuncioId = aluguel.anuncio?._id || aluguel.anuncio;
+    const anuncio = getAnuncioById(anuncioId);
+    updateAluguel(id, { dataDevolucaoReal: new Date().toISOString(), status: "finalizado" });
+    if (anuncio) {
+      updateAnuncio(anuncioId, { disponivel: true });
+    }
 
     const io = req.app.get("io");
     await createNotification({
-      usuarioDestinatario: aluguel.locatario,
+      usuarioDestinatario: aluguel.locatario?._id || aluguel.locatario,
       tipo: "devolucao_registrada",
-      mensagem: `A devolucao do instrumento ${aluguel.anuncio.nomeInstrumento} foi registrada.`,
+      mensagem: `A devolucao do instrumento ${anuncio?.nomeInstrumento || "instrumento"} foi registrada.`,
       rotaRelacionada: `/alugueis/${aluguel._id}`,
       io,
     });
 
-    return res.status(200).json({ message: "Devolucao registrada com sucesso.", aluguel });
+    return res.status(200).json({ message: "Devolucao registrada com sucesso.", aluguel: publicAluguel(getAluguelById(id)) });
   } catch (error) {
     return res.status(500).json({ message: "Erro ao registrar devolucao.", error: error.message });
   }

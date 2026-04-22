@@ -1,7 +1,11 @@
-const User = require("../models/User");
-const Anuncio = require("../models/Anuncio");
-const Aluguel = require("../models/Aluguel");
-const Avaliacao = require("../models/Avaliacao");
+const {
+  getUserById,
+  publicUser,
+  listAnuncios,
+  listAlugueis,
+  listAvaliacoes,
+  updateUser,
+} = require("../services/localStore");
 const { atualizarAlugueisAtrasados } = require("../utils/rentalStatus");
 
 const getProfilePublico = async (req, res) => {
@@ -10,31 +14,19 @@ const getProfilePublico = async (req, res) => {
 
     await atualizarAlugueisAtrasados();
 
-    const user = await User.findById(userId).select("-senha");
+    const user = publicUser(getUserById(userId));
     if (!user) {
       return res.status(404).json({ message: "Usuario nao encontrado." });
     }
 
-    const [anuncios, alugueisComoLocatario, alugueisComoLocador, avaliacoesRecebidas, avaliacoesFeitas] =
-      await Promise.all([
-        Anuncio.find({ criadoPor: userId }).sort({ createdAt: -1 }),
-        Aluguel.find({ locatario: userId })
-          .populate("anuncio", "nomeInstrumento")
-          .populate("locador", "nomeCompleto fotoPerfilUrl")
-          .sort({ createdAt: -1 }),
-        Aluguel.find({ locador: userId })
-          .populate("anuncio", "nomeInstrumento")
-          .populate("locatario", "nomeCompleto fotoPerfilUrl")
-          .sort({ createdAt: -1 }),
-        Avaliacao.find({ avaliado: userId })
-          .populate("avaliador", "nomeCompleto fotoPerfilUrl")
-          .populate("aluguel", "status dataInicio dataFimPrevista dataDevolucaoReal")
-          .sort({ createdAt: -1 }),
-        Avaliacao.find({ avaliador: userId })
-          .populate("avaliado", "nomeCompleto fotoPerfilUrl")
-          .populate("aluguel", "status dataInicio dataFimPrevista dataDevolucaoReal")
-          .sort({ createdAt: -1 }),
-      ]);
+    const anuncios = listAnuncios().filter((item) => item.criadoPor?._id === userId).sort((a, b) => new Date(b.createdAt || b.dataCriacao) - new Date(a.createdAt || a.dataCriacao));
+    const alugueis = listAlugueis();
+    const avaliacoes = listAvaliacoes();
+
+    const alugueisComoLocatario = alugueis.filter((item) => item.locatario?._id === userId).sort((a, b) => new Date(b.createdAt || b.dataInicio) - new Date(a.createdAt || a.dataInicio));
+    const alugueisComoLocador = alugueis.filter((item) => item.locador?._id === userId).sort((a, b) => new Date(b.createdAt || b.dataInicio) - new Date(a.createdAt || a.dataInicio));
+    const avaliacoesRecebidas = avaliacoes.filter((item) => item.avaliado?._id === userId).sort((a, b) => new Date(b.createdAt || b.data) - new Date(a.createdAt || a.data));
+    const avaliacoesFeitas = avaliacoes.filter((item) => item.avaliador?._id === userId).sort((a, b) => new Date(b.createdAt || b.data) - new Date(a.createdAt || a.data));
 
     return res.status(200).json({
       usuario: user,
@@ -68,16 +60,13 @@ const updateProfile = async (req, res) => {
       }
     });
 
-    const userAtualizado = await User.findByIdAndUpdate(userId, payload, {
-      new: true,
-      runValidators: true,
-    }).select("-senha");
+    const userAtualizado = updateUser(userId, payload);
 
     if (!userAtualizado) {
       return res.status(404).json({ message: "Usuario nao encontrado." });
     }
 
-    return res.status(200).json({ message: "Perfil atualizado com sucesso.", user: userAtualizado });
+    return res.status(200).json({ message: "Perfil atualizado com sucesso.", user: publicUser(userAtualizado) });
   } catch (error) {
     return res.status(500).json({ message: "Erro ao atualizar perfil.", error: error.message });
   }
